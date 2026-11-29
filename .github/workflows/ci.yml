@@ -43,6 +43,10 @@ jobs:
           .venv-wheel/bin/python -m pip install --no-deps dist/*.whl
           .venv-wheel/bin/python -m kzp_lab06.cli --version
           .venv-wheel/bin/kzp-lab06 data/lab06.csv out/wheel-summary.txt
+          .venv-wheel/bin/python -m kzp_lab07.cli --version
+          .venv-wheel/bin/kzp-lab07 data/lab07.csv out/wheel-lab07.txt
+          .venv-wheel/bin/kzp-lab07 data/lab06.csv out/wheel-compatible.txt
+          .venv-wheel/bin/python -c "from pathlib import Path; assert Path('out/wheel-summary.txt').read_bytes() == Path('out/wheel-compatible.txt').read_bytes()"
       - name: Install wheel and check CLI on Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -53,6 +57,14 @@ jobs:
           .venv-wheel/Scripts/python.exe -m kzp_lab06.cli --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .venv-wheel/Scripts/kzp-lab06.exe data/lab06.csv out/wheel-summary.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv-wheel/Scripts/python.exe -m kzp_lab07.cli --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv-wheel/Scripts/kzp-lab07.exe data/lab07.csv out/wheel-lab07.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv-wheel/Scripts/kzp-lab07.exe data/lab06.csv out/wheel-compatible.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv-wheel/Scripts/python.exe -c "from pathlib import Path; assert Path('out/wheel-summary.txt').read_bytes() == Path('out/wheel-compatible.txt').read_bytes()"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload wheel
         uses: actions/upload-artifact@v4
