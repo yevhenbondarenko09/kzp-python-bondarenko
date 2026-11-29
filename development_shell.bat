@@ -19,6 +19,7 @@ if errorlevel 1 goto :failed
 
 echo.
 echo Environment ready. Run:
+echo   kzp-lab07 data\lab07.csv out\lab07-summary.txt
 echo   kzp-lab06 data\lab06.csv out\lab06-summary.txt
 echo   python -m pytest
 echo Type exit to close the development shell.
