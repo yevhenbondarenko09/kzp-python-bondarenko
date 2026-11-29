@@ -1,0 +1,62 @@
+name: Python CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ['3.11', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install project
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: python -m ruff check .
+      - name: Format check
+        run: python -m ruff format --check .
+      - name: Test
+        run: python -m pytest
+      - name: Build wheel
+        run: python -m build --wheel
+      - name: Create clean environment
+        run: python -m venv .venv-wheel
+      - name: Install wheel and check CLI on Unix
+        if: runner.os != 'Windows'
+        run: |
+          .venv-wheel/bin/python -m pip install --no-deps dist/*.whl
+          .venv-wheel/bin/python -m kzp_lab06.cli --version
+          .venv-wheel/bin/kzp-lab06 data/lab06.csv out/wheel-summary.txt
+      - name: Install wheel and check CLI on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $wheel = Get-ChildItem -LiteralPath dist -Filter *.whl | Select-Object -First 1
+          .venv-wheel/Scripts/python.exe -m pip install --no-deps $wheel.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv-wheel/Scripts/python.exe -m kzp_lab06.cli --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv-wheel/Scripts/kzp-lab06.exe data/lab06.csv out/wheel-summary.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.os }}-py${{ matrix.python-version }}-${{ github.run_number }}
+          path: dist/*.whl
+          if-no-files-found: error

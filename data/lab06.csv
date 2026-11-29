@@ -1,0 +1,7 @@
+article,name,quantity,price,manufacturer
+A," Фільтр, масляний ",4,100.00, Bosch
+B,Колодки передні,5,300.25,Brembo
+C,"Свічка ""Іскра""",0,0.00,Denso
+D,Лампа фари,2,50.50,Osram
+E,Ремінь,6,200.00,Bosch
+F,Фільтр повітряний,1,150.00,Bosch
