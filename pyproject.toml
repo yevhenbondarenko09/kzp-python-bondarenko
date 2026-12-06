@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kzp-autoparts"
-version = "6.0.0"
-description = "Лабораторна робота 6: обробка CSV складу автозапчастин"
+version = "7.0.0"
+description = "Лабораторні роботи 6–7: обробка CSV та об'єктна модель складу автозапчастин"
 requires-python = ">=3.11"
 
 [project.optional-dependencies]
@@ -13,10 +13,11 @@ dev = ["pytest==9.2.0", "ruff==0.17.6", "build==1.6.1"]
 
 [project.scripts]
 kzp-lab06 = "kzp_lab06.cli:main"
+kzp-lab07 = "kzp_lab07.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["kzp_lab06*"]
+include = ["kzp_lab06*", "kzp_lab07*"]
 
 [tool.pytest.ini_options]
 addopts = "-q"
